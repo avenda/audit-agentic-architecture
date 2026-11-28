@@ -26,13 +26,13 @@ treated as ground truth — the keys and the documented incident record are.
   (92%), 0 false positives, category variance on family-boundary cases,
   classification variance ±1 grade. One run disclosed partial answer-key
   contamination via grep; it is counted with that caveat.
-- **Real repo** (Discord trading bot with unusually well-documented
+- **Real repo** (event-processing application with unusually well-documented
   architecture): every documented design was reproduced correctly; all
   drafted "suspicious deterministic pattern" findings that were actually
   documented designs were killed by the falsification pass (zero false
   positives against documented ground truth). One real finding survived and
   was upgraded to Confirmed by an isolated end-to-end reproduction with a
-  mocked agent and fake broker.
+  mocked agent and simulated side-effect boundary.
 
 ## Known limitations
 
@@ -51,3 +51,7 @@ treated as ground truth — the keys and the documented incident record are.
    to grade `Confirmed` where a stricter reading says `Probable`.
 6. LLM-judgment variance is real and measured, not eliminated; prefer
    multiple independent runs for consequential audits.
+
+## New discovery pathway — validation status
+
+The architecture-discovery/suitability extension is **not yet covered by the historical numeric results above**, which belong to the preceding drift-audit package. Its added behavior needs independent fixtures (undocumented fixed-command workflow, undocumented natural-language promise, post-hoc ADR, and genuinely unknowable product goal), blinded expected outcomes, and repeat runs before a detection rate can responsibly be claimed. See [tests/fixtures/discovery/README.md](tests/fixtures/discovery/README.md) for the initial public calibration scenarios. **Scenario definitions are not an executed benchmark.**

@@ -5,7 +5,7 @@ Each entry: definition, evidence to gather, and the **legitimate variant** that 
 ## 1. Agent bypass
 Code paths that skip the agent's decision entirely on inputs the agent was intended to own.
 **Evidence**: reachable call path where the agent is never invoked; intended owner declared as agent in docs/spec.
-**Legitimate**: routing/dispatch before interpretation (e.g., "messages without trade vocabulary never reach the agent" when the contract says so); fail-open/fail-closed guards documented as safety invariants.
+**Legitimate**: routing/dispatch before interpretation (e.g., a fixed-format protocol router excludes out-of-scope messages when its contract permits that); fail-open/fail-closed guards documented as safety invariants.
 
 ## 2. Semantic ownership leakage
 Deterministic code re-interprets meaning — inventing references, defaults, or intents — rather than enforcing a constraint.
@@ -63,3 +63,10 @@ Tests asserting the current hardcoded behavior, so drift passes CI.
 - Name similarity (a class called `AgentInterpreter`) proves nothing; inspect call sites and reachable paths.
 - A finding requires: (a) intended owner is the agent (declared), (b) actual owner is deterministic code on a reachable, config-enabled path (implemented), (c) the deterministic code makes a *semantic* choice, not a safety constraint, (d) an observable consequence. Missing (a) → category 5 (legitimate deterministic workflow). Missing (b) → unreachable/missing capability. Missing (c) → not a finding.
 - Ask the falsification questions (SKILL.md Phase 3) before believing your own draft.
+
+## Documentation-absence and post-hoc specification traps
+
+- No ADR or capability contract is **not** evidence that deterministic interpretation is the correct design. It is also **not** evidence that an agent was intended. Report `conformance=undocumented`, assess suitability separately, and state the unknowns.
+- An ADR backfilled from current code may show conformance without justifying architectural choice. Assess whether the behavior serves user-facing capabilities and compare alternatives.
+- An existing suite that passes for hardcoded phrases may reflect implementation rather than independently specified requirements. Treat it as behavior evidence, not sufficient generalization proof.
+- Fixed command vocabularies can be excellent deterministic architecture. Do not escalate them into autonomy problems without evidence of open-ended semantics as a requirement.

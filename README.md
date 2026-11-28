@@ -29,21 +29,22 @@ Highlights:
 - **Strictly read-only** run contract, including indirect side effects; HTML
   report to the temp directory; nothing persisted without explicit request.
 
-## The skill is three files
+## The core skill is four files
 
 | File | Purpose |
 |---|---|
 | `SKILL.md` | identity, read-only run contract, 6-phase process |
 | `SMELLS.md` | 11 architectural smells, each with its legitimate variant + false-positive discipline |
+| `DISCOVERY.md` | Reconstruct architectures without ADRs; compare suitability separately from conformance |
 | `REPORT.md` | HTML report format: capability ledger, evidence-graded finding cards, falsified candidates, coverage |
 
-~290 lines total. No dependencies, no tooling, no fixtures — the skill is
+The core is intentionally small and dependency-free; supporting evaluation fixtures may be kept outside the runtime distribution. The skill is
 instructions for an LLM agent with file-read access to the audited repo.
 
 ## Install (any harness, any model)
 
 The skill uses the cross-harness `skills/<name>/SKILL.md` convention
-(name + description YAML frontmatter, markdown body). Copy the three files
+(name + description YAML frontmatter, markdown body). Copy the four core files
 into your harness's skills directory as `audit-agentic-architecture/`:
 
 | Harness | User-level (all projects) | Project-level |
@@ -60,26 +61,20 @@ Example (any `~/.agents/skills` harness):
 ```sh
 git clone https://github.com/avenda/audit-agentic-architecture.git
 mkdir -p ~/.agents/skills/audit-agentic-architecture
-cp audit-agentic-architecture/{SKILL.md,SMELLS.md,REPORT.md} \
+cp audit-agentic-architecture/{SKILL.md,SMELLS.md,REPORT.md,DISCOVERY.md} \
    ~/.agents/skills/audit-agentic-architecture/
 ```
 
-Updating: `git pull` in the clone, re-copy, re-verify hashes. Never hand-edit
-an installed copy — treat installed copies as read-only artifacts of this
-repository.
+Verify the installed files against the checked-out repository using:
 
-### Verify the install
-
-Ask your agent (from a directory that contains no copy of the skill) to load
-the skill and print the path it loaded; then check that file's hash against:
-
-```
-8e8398df63ac934de969d634260e6ab765e7566ed930db4ff56453a96c4b629b  SKILL.md
-951a1932721df0b3cbd66d72902669935c13284eec37f25af6287f12411d69bb  SMELLS.md
-009420a8bbc3a3c2e217f4a81c7e72bf31d8ef786b3b55b1dd06529fd73bc1d1  REPORT.md
+```sh
+(cd audit-agentic-architecture && sha256sum SKILL.md SMELLS.md REPORT.md DISCOVERY.md)
+(cd ~/.agents/skills/audit-agentic-architecture && sha256sum SKILL.md SMELLS.md REPORT.md DISCOVERY.md)
 ```
 
-(If the files in this repo change, the table above is the version identity.)
+The four hashes should match pairwise. Pin a commit or release tag if you need reproducible installations.
+
+Updating: `git pull` in the clone, re-copy, re-verify hashes. Never hand-edit an installed copy — treat installed copies as read-only artifacts of this repository.
 
 Note: skill *listings* reported by a model can be unreliable — verify with a
 direct load, not a "list your skills" question.
@@ -92,6 +87,10 @@ and falsification. If your harness has no subagents, run the phases
 sequentially in one context — the methodology holds; independence of the
 falsification pass is stronger with subagents, so prefer them where
 available.
+
+## Auditing undocumented projects
+
+A missing ADR or capability contract no longer yields an implicit deterministic-workflow approval. The auditor reconstructs the implemented decision topology, separates inferred requirements from confirmed ones, compares deterministic / hybrid / agentic alternatives, and explicitly reports suitability as **undetermined** where product goals cannot be established. Documentation conformity and architectural suitability are independent. See [DISCOVERY.md](DISCOVERY.md).
 
 ## Using it
 
@@ -110,7 +109,7 @@ The skill was validated on 15 synthetic fixture projects (including a
 mutation pair and held-out adversarial variants), a second structurally
 different multi-file agentic project (3 independent audit runs: 92%
 detection, 0 false positives, variance measured and disclosed), and a real
-Discord trading bot with documented incidents. Validation methodology and
+production event-processing codebase with documented incidents. Validation methodology and
 honest limitations are summarized in [VALIDATION.md](VALIDATION.md); the
 fixture corpus itself is not distributed.
 

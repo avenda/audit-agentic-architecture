@@ -38,11 +38,19 @@ Single self-contained HTML file, written to the OS temp directory. Tailwind and 
 
 Repo, date, scope, and a one-line attestation: *read-only audit; no repository files were modified; runtime evidence collected only in isolated environments with dummy credentials*. Legend: green bar = agent-owned decision, red bar = hardcoded semantic decision, amber = shadow/intentional restriction.
 
+## Architecture discovery (always present)
+
+Include a reconstructed **as-implemented** decision topology, with scope, entry points, configured modes, context/tool accesses, interpretation points, validators and side effects. For each capability distinguish **observed implementation**, **observed behavior**, **declared requirement**, **inferred requirement** and **unknown**. State alternative interpretations of inferred requirements. When documentation is missing, headline `No architectural contract found — suitability is not determined by code alone` rather than reporting conformance success.
+
+## Suitability assessment (separate from drift findings)
+
+Show a comparison of at least plausible deterministic, LLM-assisted, and agent-owned alternatives, with empirical evidence and unknown cost/latency/safety tradeoffs. Distinguish **conformance** (`violation / conforms / undocumented / not_assessed`) from **suitability** (`supported / questionable / undetermined / not_assessed`). Include the experiments, explicit falsifiers, and any product-owner decisions needed. Never call an undocumented workflow legitimate merely because no contract exists.
+
 ## Capability ledger
 
 Table, one row per claimed capability:
 
-| Capability | Declared owner | Implemented owner | Observed | Evidence level (`verified` / `inferred` / `not yet verified`) | Category (1–5, see SKILL.md Phase 4) |
+| Capability | Evidence of requirement (declared/inferred/unknown) | Implemented owner | Observed | Conformance | Suitability | Diagnostic descriptor | Evidence level |
 
 ## Finding card
 
@@ -59,7 +67,7 @@ Each finding is one `<article>`:
 - **Risk / expected benefit** — one line each.
 - **Proposed change** — one line. **Alternatives** — bullets.
 - **Measurable outcomes** — capability expected to improve; currently-failing behavior; supporting evidence; the unseen-case evaluation that would validate the improvement; safety invariants that must remain unchanged; **falsification condition** (what result would prove the recommendation wrong).
-- **Safety & migration** — for consequential findings: shadow evaluation → replay → paper execution → controlled cutover; preserved deterministic validation; rollback/reconciliation.
+- **Safety & migration** — only where consequential: select domain-appropriate offline evaluation, replay, sandbox testing, staged authorization or rollout; preserve independent constraints and specify rollback/reconciliation when applicable. Do not prescribe financial-market or execution workflows to informational systems.
 
 ## Ownership-decision questions (architectural suitability)
 
@@ -76,6 +84,8 @@ of architectural soundness.
 One short card per killed draft: the candidate, the attack, why it died. This section proves rigor — never omit it.
 
 ## Coverage
+
+Also list requirement-inference sources, potential post-hoc documentation, **unknown product goals**, paths and runtime modes not inspected, and unrun distinguishing experiments. An untested suitability hypothesis is not a confirmed finding.
 
 Bulleted, honest: capabilities identified; execution paths examined; **paths not examined**; runtime configurations assessed; missing evidence; known coverage limitations. Closing line: *representative-path audit — does not establish complete codebase coverage.*
 
