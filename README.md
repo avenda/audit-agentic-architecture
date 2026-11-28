@@ -65,24 +65,16 @@ cp audit-agentic-architecture/{SKILL.md,SMELLS.md,REPORT.md,DISCOVERY.md} \
    ~/.agents/skills/audit-agentic-architecture/
 ```
 
-The hash manifest below refers to the initial v1 three-file package; recalculate the full manifest from the checked-out commit after any update. Do not use stale hashes as current version identity.
+Verify the installed files against the checked-out repository using:
 
-Updating: `git pull` in the clone, re-copy, re-verify hashes. Never hand-edit
-an installed copy — treat installed copies as read-only artifacts of this
-repository.
-
-### Verify the install
-
-Ask your agent (from a directory that contains no copy of the skill) to load
-the skill and print the path it loaded; then check that file's hash against:
-
-```
-8e8398df63ac934de969d634260e6ab765e7566ed930db4ff56453a96c4b629b  SKILL.md
-951a1932721df0b3cbd66d72902669935c13284eec37f25af6287f12411d69bb  SMELLS.md
-009420a8bbc3a3c2e217f4a81c7e72bf31d8ef786b3b55b1dd06529fd73bc1d1  REPORT.md
+```sh
+(cd audit-agentic-architecture && sha256sum SKILL.md SMELLS.md REPORT.md DISCOVERY.md)
+(cd ~/.agents/skills/audit-agentic-architecture && sha256sum SKILL.md SMELLS.md REPORT.md DISCOVERY.md)
 ```
 
-(If the files in this repo change, the table above is the version identity.)
+The four hashes should match pairwise. Pin a commit or release tag if you need reproducible installations.
+
+Updating: `git pull` in the clone, re-copy, re-verify hashes. Never hand-edit an installed copy — treat installed copies as read-only artifacts of this repository.
 
 Note: skill *listings* reported by a model can be unreliable — verify with a
 direct load, not a "list your skills" question.
