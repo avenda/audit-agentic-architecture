@@ -18,7 +18,7 @@ This is not a regex linter. More LLM calls is not better architecture. Determini
 
 1. **The audit is read-only with respect to the audited repository**, including indirect side effects:
    - Do NOT run repository tests, imports, scripts, migrations, or application entry points unless you have first assessed their side effects (test suites can write to production storage; `.env` can point at prod).
-   - If controlled runtime verification is needed, use an isolated environment with dummy credentials. NEVER access production broker mutations, production databases for writes, or external execution endpoints.
+   - If controlled runtime verification is needed, use an isolated environment with dummy credentials. NEVER access production mutations, persistent-state writes, external side-effecting endpoints, or other consequential actions.
    - No file writes into the repo, no commits, no branches, no pushes, no deploys.
 2. **Reports go to the OS temp directory** (`$TMPDIR`, fallback `/tmp`): `agentic-architecture-audit-<timestamp>.html`. Persisting a report or touching the repo happens only on explicit user request.
 3. **If runtime evidence cannot be collected safely, grade the finding `Probable` or `Hypothesis`.** Never invent verification.
@@ -34,7 +34,7 @@ For every claimed capability, record three levels independently:
 | Implemented | call sites, config, flags, **reachable** paths | ownership as wired |
 | Observed | runtime traces, controlled tests, replays | what actually happens |
 
-Track **semantic decision authority** (who decides meaning: intent, references, plan, tool choice) separately from **execution authority** (who may act on the broker/system). A hardcoded gate can be a legitimate execution invariant while leaking semantic authority — the report may say both.
+Track **semantic decision authority** (who decides meaning: intent, references, plan, tool choice) separately from **execution authority** (who may perform external side effects). A hardcoded gate can be a legitimate execution invariant while leaking semantic authority — the report may say both.
 
 Every semantic decision site on a traced path gets: intended owner, actual owner (`agent` / `deterministic code` / `agent-with-hardcoded-override` / `nobody` / `unreachable`), the agent output's authority mode at that consumption site (`authoritative` / `advisory` / `shadow` / `ignored` / `bypassed` / `not reached`), and evidence (file:line + quoted code + config values).
 
@@ -129,12 +129,12 @@ The report ends with a **coverage section**: capabilities identified, execution 
 
 Ask which finding to explore. Only on the user's choice, invoke the `brainstorming` skill with the finding's evidence bundle: evidence, constraints, the proposed **capability contract** (who owns which decisions; which invariants are preserved), and validation criteria.
 
-## Safe migration guidance (consequential findings: live authority, money, infra)
+## Safe migration guidance (consequential findings across any domain)
 
-- Production authority is preserved until explicitly approved.
-- Propose shadow evaluation → replay of historical inputs → paper execution → controlled cutover.
+- Existing authorization and permissions remain unchanged until explicitly approved.
+- Choose migration evidence appropriate to the domain: offline evaluations, historical replay where meaningful, isolated/sandbox execution, staged rollout, explicit authorization, monitoring and rollback. These are **options, not a mandatory sequence**. For read-only informational agents, no execution cutover may be necessary.
 - Independent deterministic validation stays. Moving semantic authority to the agent never grants execution authority.
-- State rollback and broker/system reconciliation requirements where appropriate.
+- State rollback, state reconciliation, idempotency and recovery requirements only where external effects or persistent state warrant them.
 
 ## Reference files
 
