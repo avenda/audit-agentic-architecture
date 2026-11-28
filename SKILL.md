@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 # Audit Agentic Architecture
 
-Answer one question with falsifiable evidence, not opinions:
+Answer three distinct questions with falsifiable evidence, not opinions: **what architecture exists (discovery), whether it is suitable for the product's actual capabilities (suitability), and whether it conforms to any declared commitments (conformance).**
+
+The original drift question remains:
 
 > Does this codebase actually delegate the intended reasoning, planning, interpretation, and tool-selection capabilities to the LLM agent — or has deterministic code gradually taken over those responsibilities?
 
@@ -36,12 +38,16 @@ Track **semantic decision authority** (who decides meaning: intent, references, 
 
 Every semantic decision site on a traced path gets: intended owner, actual owner (`agent` / `deterministic code` / `agent-with-hardcoded-override` / `nobody` / `unreachable`), the agent output's authority mode at that consumption site (`authoritative` / `advisory` / `shadow` / `ignored` / `bypassed` / `not reached`), and evidence (file:line + quoted code + config values).
 
+## Undocumented or questionable architecture
+
+**Do not skip the audit when there are no ADRs or capability contracts.** Load [DISCOVERY.md](DISCOVERY.md) before Phase 1. Apply its discovery protocol when requirements are absent, incomplete, contradictory, or post-hoc. Independently evaluate suitability even if code fully conforms to documentation. Record conformance and suitability as **separate axes**; missing intent implies `undocumented / undetermined`, never automatic approval or a manufactured drift violation.
+
 ## Process
 
 ### Phase 1 — Scope and intent (declared layer)
 
 - If the user named a direction, take it. Otherwise find hot spots via `git log --oneline`.
-- Read domain docs, `docs/superpowers/specs/`, `adr/`, glossary equivalents. List **claimed capabilities and intended decision owners**. `unknown` where undocumented.
+- Read domain docs, `docs/superpowers/specs/`, `adr/`, glossary equivalents. List **claimed capabilities and intended decision owners**. `unknown` where undocumented. In parallel reconstruct observable capabilities from interfaces, call sites and tests; keep **inferred requirements distinct from declared requirements**. Missing documents trigger Architecture Discovery, not a clean bill of health.
 - Inspect configuration and runtime modes (env vars, flags, feature gates). This is where documented intent and runtime behavior diverge.
 
 ### Phase 2 — Path tracing (independent subagents)
@@ -65,7 +71,9 @@ For each drafted finding, a subagent that sees ONLY the finding and its location
 
 A finding survives only with the attack documented and answered. Killed findings go to the report's **Falsified candidates** section with the reason. LLM agreement is not independent proof; reproducible execution evidence outranks reviewer consensus.
 
-### Phase 3.5 — Architectural-suitability assessment (documentation is not soundness)
+### Phase 3.5 — Architecture discovery and suitability (documentation is not soundness)
+
+Execute [DISCOVERY.md](DISCOVERY.md): reconstruct decision topology, derive cautious product-capability hypotheses, compare deterministic / LLM-assisted / agent-owned candidates, and define discriminating experiments. In undocumented projects, record `conformance=undocumented` and `suitability=undetermined` unless independently supported. Never invent product intent from code.
 
 An ADR, spec, or AGENTS.md statement is evidence of **intent**, never proof that
 the ownership decision was **architecturally correct**. The drift you are hunting
@@ -91,21 +99,20 @@ not answer it, and it never assumes LLM ownership is automatically better.
 Conformance findings and suitability questions are reported in separate report
 sections and never conflated.
 
-### Phase 4 — Capability-gap analysis
+### Phase 4 — Capability and architecture assessment
 
-Classify each capability into exactly one of:
+For each capability, provide **independent classification axes**:
 
-1. **Semantic ownership violation** (drift finding)
-2. **Missing agent capability** — claimed, no mechanism/context/tools exist
-3. **Context/tool starvation** — agent owns the decision but gets insufficient evidence
-4. **Intentional autonomy restriction** — documented and deliberate; legitimate
-5. **Legitimate deterministic workflow** — no agent was ever intended to own it
+- Conformance: `violation` | `conforms` | `undocumented` | `not_assessed`.
+- Suitability: `supported` | `questionable` | `undetermined` | `not_assessed`.
 
-Do not assume more autonomy is desirable. If falsification kills every candidate, the report must conclude **"no changes are justified."**
+Add a diagnostic descriptor when supported: semantic ownership violation; missing claimed agent capability; context/tool starvation; intentional autonomy restriction; legitimate deterministic workflow; or an open architectural-suitability question. **These descriptors are not mutually exhaustive verdicts.** A missing ADR must not become `legitimate deterministic workflow` by default. Conversely, a regex on a natural-language input without independently established requirements is not automatically an agentic violation.
+
+Explicitly compare alternative ownership architectures and their safety, cost, latency and generalization tradeoffs where suitability is disputed. If falsification kills all drift findings, report that no **drift** changes are justified; unresolved suitability questions may remain.
 
 ### Phase 5 — HTML report
 
-Write `agentic-architecture-audit-<timestamp>.html` to the temp dir, open it, report the absolute path. Format: [REPORT.md](REPORT.md). Every finding card carries the full causal chain:
+Write `agentic-architecture-audit-<timestamp>.html` to the temp dir, open it, report the absolute path. Format: [REPORT.md](REPORT.md). Include independent discovery, suitability and conformance sections; never mix hypotheses with confirmed drift. Every drift finding card carries the full causal chain:
 
 ```
 Input → reachable execution path → semantic decision owner →
@@ -132,4 +139,5 @@ Ask which finding to explore. Only on the user's choice, invoke the `brainstormi
 ## Reference files
 
 - [SMELLS.md](SMELLS.md) — the smell catalog with legitimate variants and false-positive discipline. Load before Phase 2.
+- [DISCOVERY.md](DISCOVERY.md) — evidence-aware architecture discovery, suitability comparison and no-documentation protocol. Load before Phase 1.
 - [REPORT.md](REPORT.md) — HTML report template. Load before Phase 5.
