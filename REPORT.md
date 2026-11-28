@@ -67,7 +67,7 @@ Each finding is one `<article>`:
 - **Risk / expected benefit** — one line each.
 - **Proposed change** — one line. **Alternatives** — bullets.
 - **Measurable outcomes** — capability expected to improve; currently-failing behavior; supporting evidence; the unseen-case evaluation that would validate the improvement; safety invariants that must remain unchanged; **falsification condition** (what result would prove the recommendation wrong).
-- **Safety & migration** — for consequential findings: shadow evaluation → replay → paper execution → controlled cutover; preserved deterministic validation; rollback/reconciliation.
+- **Safety & migration** — only where consequential: select domain-appropriate offline evaluation, replay, sandbox testing, staged authorization or rollout; preserve independent constraints and specify rollback/reconciliation when applicable. Do not prescribe financial-market or execution workflows to informational systems.
 
 ## Ownership-decision questions (architectural suitability)
 
