@@ -5,7 +5,7 @@ Each entry: definition, evidence to gather, and the **legitimate variant** that 
 ## 1. Agent bypass
 Code paths that skip the agent's decision entirely on inputs the agent was intended to own.
 **Evidence**: reachable call path where the agent is never invoked; intended owner declared as agent in docs/spec.
-**Legitimate**: routing/dispatch before interpretation (e.g., "messages without trade vocabulary never reach the agent" when the contract says so); fail-open/fail-closed guards documented as safety invariants.
+**Legitimate**: routing/dispatch before interpretation (e.g., a fixed-format protocol router excludes out-of-scope messages when its contract permits that); fail-open/fail-closed guards documented as safety invariants.
 
 ## 2. Semantic ownership leakage
 Deterministic code re-interprets meaning — inventing references, defaults, or intents — rather than enforcing a constraint.
