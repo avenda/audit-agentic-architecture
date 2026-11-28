@@ -29,21 +29,22 @@ Highlights:
 - **Strictly read-only** run contract, including indirect side effects; HTML
   report to the temp directory; nothing persisted without explicit request.
 
-## The skill is three files
+## The core skill is four files
 
 | File | Purpose |
 |---|---|
 | `SKILL.md` | identity, read-only run contract, 6-phase process |
 | `SMELLS.md` | 11 architectural smells, each with its legitimate variant + false-positive discipline |
+| `DISCOVERY.md` | Reconstruct architectures without ADRs; compare suitability separately from conformance |
 | `REPORT.md` | HTML report format: capability ledger, evidence-graded finding cards, falsified candidates, coverage |
 
-~290 lines total. No dependencies, no tooling, no fixtures — the skill is
+The core is intentionally small and dependency-free; supporting evaluation fixtures may be kept outside the runtime distribution. The skill is
 instructions for an LLM agent with file-read access to the audited repo.
 
 ## Install (any harness, any model)
 
 The skill uses the cross-harness `skills/<name>/SKILL.md` convention
-(name + description YAML frontmatter, markdown body). Copy the three files
+(name + description YAML frontmatter, markdown body). Copy the four core files
 into your harness's skills directory as `audit-agentic-architecture/`:
 
 | Harness | User-level (all projects) | Project-level |
@@ -60,9 +61,11 @@ Example (any `~/.agents/skills` harness):
 ```sh
 git clone https://github.com/avenda/audit-agentic-architecture.git
 mkdir -p ~/.agents/skills/audit-agentic-architecture
-cp audit-agentic-architecture/{SKILL.md,SMELLS.md,REPORT.md} \
+cp audit-agentic-architecture/{SKILL.md,SMELLS.md,REPORT.md,DISCOVERY.md} \
    ~/.agents/skills/audit-agentic-architecture/
 ```
+
+The hash manifest below refers to the initial v1 three-file package; recalculate the full manifest from the checked-out commit after any update. Do not use stale hashes as current version identity.
 
 Updating: `git pull` in the clone, re-copy, re-verify hashes. Never hand-edit
 an installed copy — treat installed copies as read-only artifacts of this
@@ -92,6 +95,10 @@ and falsification. If your harness has no subagents, run the phases
 sequentially in one context — the methodology holds; independence of the
 falsification pass is stronger with subagents, so prefer them where
 available.
+
+## Auditing undocumented projects
+
+A missing ADR or capability contract no longer yields an implicit deterministic-workflow approval. The auditor reconstructs the implemented decision topology, separates inferred requirements from confirmed ones, compares deterministic / hybrid / agentic alternatives, and explicitly reports suitability as **undetermined** where product goals cannot be established. Documentation conformity and architectural suitability are independent. See [DISCOVERY.md](DISCOVERY.md).
 
 ## Using it
 
