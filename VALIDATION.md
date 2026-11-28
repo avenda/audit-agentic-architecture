@@ -26,13 +26,13 @@ treated as ground truth — the keys and the documented incident record are.
   (92%), 0 false positives, category variance on family-boundary cases,
   classification variance ±1 grade. One run disclosed partial answer-key
   contamination via grep; it is counted with that caveat.
-- **Real repo** (Discord trading bot with unusually well-documented
+- **Real repo** (event-processing application with unusually well-documented
   architecture): every documented design was reproduced correctly; all
   drafted "suspicious deterministic pattern" findings that were actually
   documented designs were killed by the falsification pass (zero false
   positives against documented ground truth). One real finding survived and
   was upgraded to Confirmed by an isolated end-to-end reproduction with a
-  mocked agent and fake broker.
+  mocked agent and simulated side-effect boundary.
 
 ## Known limitations
 
