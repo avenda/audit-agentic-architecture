@@ -109,7 +109,7 @@ The skill was validated on 15 synthetic fixture projects (including a
 mutation pair and held-out adversarial variants), a second structurally
 different multi-file agentic project (3 independent audit runs: 92%
 detection, 0 false positives, variance measured and disclosed), and a real
-Discord trading bot with documented incidents. Validation methodology and
+production event-processing codebase with documented incidents. Validation methodology and
 honest limitations are summarized in [VALIDATION.md](VALIDATION.md); the
 fixture corpus itself is not distributed.
 
