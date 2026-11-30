@@ -1,51 +1,41 @@
 # audit-agentic-architecture
 
-A reusable, **read-only** skill that audits a codebase for **agentic
-architecture drift**: does the code actually delegate the intended
-reasoning, planning, interpretation, and tool-selection to the LLM agent —
-or has deterministic code gradually taken over those responsibilities?
+A lightweight, **read-only by default** skill for keeping agentic architectures honest: does your codebase (or PR) actually preserve general agent capabilities under explicit deterministic safety bounds — or has deterministic code silently taken over while leaving the LLM decorative?
 
-It is not a regex linter and does not assume more LLM calls means better
-architecture. Deterministic validation, regexes, and state machines are not
-defects; a finding exists only when a falsifiable causal chain
-(input → reachable execution path → semantic decision owner →
-validation/execution boundary → observable consequence) shows a semantic
-decision whose intended owner is the agent but whose actual owner is
-hardcoded semantics — or a claimed capability with no mechanism behind it.
+It is **not** a regex linter and does **not** assume more LLM calls is better architecture. Moving a frequent, predictable pattern into deterministic code is **healthy distillation** when done explicitly with updated ownership and generalization checks. A defect exists only when a falsifiable causal chain proves **silent semantic drift**, a **decorative LLM**, or a **claimed capability with no mechanism**.
 
-Highlights:
+## Three Practical Modes
 
-- **Three evidence levels** — declared (docs/ADRs), implemented (call sites,
-  config, reachable paths), observed (runtime/controlled tests). Docs are
-  treated as intent, never as proof of runtime behavior or soundness.
-- **Falsification pass** — a separate fresh-context reviewer actively attacks
-  every drafted finding (unreachable? disabled? documented safety invariant?
-  shadow-only?). Killed candidates are reported too.
-- **Architectural-suitability questions** — conforming-but-documented
-  deterministic ownership of semantic decisions is flagged as a question for
-  design, not certified and not condemned.
-- **Coverage honesty** — paths not examined, missing evidence, and known
-  limitations are part of the report.
-- **Strictly read-only** run contract, including indirect side effects; HTML
-  report to the temp directory; nothing persisted without explicit request.
+1. **Full Codebase Audit (`audit`):** Traces representative execution paths across three evidence levels (`Declared` / `Implemented` / `Observed`), runs a fresh-context falsification pass, separates conformance from suitability, and outputs a concise, action-first Markdown report (or optional lean HTML).
+2. **PR / Diff Gate (`diff`):** Reviews a PR or diff and classifies deterministic changes into **Legitimate Safeguard**, **Healthy Explicit Distillation**, or **Silent Architectural Drift**, outputting a copy-pasteable PR review block.
+3. **Bootstrap / Design Artifacts (`artifacts`):** Generates three minimal, high-leverage repo artifacts — ready to paste (or interactively walked through step-by-step):
+   - **Capability Contract** (what the agent must generalize to on unseen cases + deterministic safety invariants)
+   - **Decision Ownership Map** (semantic vs. execution owners + decisions that must never collapse to fixed rules)
+   - **Ablation & Holdout Eval Plan** (neutralize-LLM ablation check + hidden unseen-case holdout set refreshed from real production failures)
+   - **Recommended `AGENTS.md` Changes** (drop-in guardrails and stale-claim fixes that wire coding agents into the verifiable controls above)
 
-## The core skill is four files
+## Highlights
+
+- **Built for human decision-making:** Opens with a plain-language **Triage Table** (`Problem | What's happening today | Real risk | Priority`), explains critical bugs with **Before vs. After flow diagrams**, lists explicit **Pros vs. Cons / Risks** for every fix, and delivers copy-pasteable Markdown outputs (with optional lean HTML).
+- **Safeguard vs. Healthy Distillation vs. Silent Drift:** Rewards explicit distillation for cost/latency/predictability while catching silent generalization loss and decorative LLMs.
+- **Hidden rigor, zero clutter:** Fresh-context falsification, killed candidates, technical `Conformance`/`Suitability` axes, and coverage limits remain mandatory — tucked cleanly into a collapsible `<details>` Audit Appendix.
+- **No vanity metrics:** Avoids synthetic percentages like *"94% semantic ownership"* in favor of unseen-case generalization, zero unauthorized actions, ablation deltas, and trace attribution.
+- **Strictly read-only by default:** Never edits your repo or runs unsafe scripts; repo writes happen only on explicit request.
+
+## The Core Skill Is Four Files
 
 | File | Purpose |
 |---|---|
-| `SKILL.md` | identity, read-only run contract, 6-phase process |
-| `SMELLS.md` | 11 architectural smells, each with its legitimate variant + false-positive discipline |
-| `DISCOVERY.md` | Reconstruct architectures without ADRs; compare suitability separately from conformance |
-| `REPORT.md` | HTML report format: capability ledger, evidence-graded finding cards, falsified candidates, coverage |
+| [SKILL.md](SKILL.md) | Identity, read-only run contract, 3 modes (`audit`, `diff`, `artifacts`), evidence model |
+| [SMELLS.md](SMELLS.md) | 3-way deterministic change classification, 12 smells (incl. Decorative LLM), legitimate variants |
+| [DISCOVERY.md](DISCOVERY.md) | Undocumented/post-hoc discovery, suitability comparison, ablation/holdout/trace experiments |
+| [REPORT.md](REPORT.md) | Concise Markdown outputs (Audit, PR Gate, 3 Artifacts, Interactive mode) + optional lean HTML |
 
-The core is intentionally small and dependency-free; supporting evaluation fixtures may be kept outside the runtime distribution. The skill is
-instructions for an LLM agent with file-read access to the audited repo.
+The core is intentionally small and dependency-free; calibration fixtures live outside the runtime distribution under `tests/fixtures/`.
 
-## Install (any harness, any model)
+## Install (Any Harness, Any Model)
 
-The skill uses the cross-harness `skills/<name>/SKILL.md` convention
-(name + description YAML frontmatter, markdown body). Copy the four core files
-into your harness's skills directory as `audit-agentic-architecture/`:
+Copy the four core files into your harness's skills directory as `audit-agentic-architecture/`:
 
 | Harness | User-level (all projects) | Project-level |
 |---|---|---|
@@ -65,53 +55,30 @@ cp audit-agentic-architecture/{SKILL.md,SMELLS.md,REPORT.md,DISCOVERY.md} \
    ~/.agents/skills/audit-agentic-architecture/
 ```
 
-Verify the installed files against the checked-out repository using:
+Verify installed files against the repo:
 
 ```sh
 (cd audit-agentic-architecture && sha256sum SKILL.md SMELLS.md REPORT.md DISCOVERY.md)
 (cd ~/.agents/skills/audit-agentic-architecture && sha256sum SKILL.md SMELLS.md REPORT.md DISCOVERY.md)
 ```
 
-The four hashes should match pairwise. Pin a commit or release tag if you need reproducible installations.
+Pin a commit or release tag for reproducible installs. Never hand-edit installed copies — update via `git pull`, re-copy, and re-verify hashes.
 
-Updating: `git pull` in the clone, re-copy, re-verify hashes. Never hand-edit an installed copy — treat installed copies as read-only artifacts of this repository.
+### Scope of "Any Model"
 
-Note: skill *listings* reported by a model can be unreliable — verify with a
-direct load, not a "list your skills" question.
+Works with any agent that can read files and follow a structured protocol. Fresh-context subagents strengthen path tracing and falsification independence; harnesses without subagents run the steps sequentially in one context.
 
-### Scope of "any model"
+## Example Prompts
 
-The skill is written for any agent that can read files, follow a multi-phase
-process, and (optionally) dispatch fresh-context subagents for path tracing
-and falsification. If your harness has no subagents, run the phases
-sequentially in one context — the methodology holds; independence of the
-falsification pass is stronger with subagents, so prefer them where
-available.
-
-## Auditing undocumented projects
-
-A missing ADR or capability contract no longer yields an implicit deterministic-workflow approval. The auditor reconstructs the implemented decision topology, separates inferred requirements from confirmed ones, compares deterministic / hybrid / agentic alternatives, and explicitly reports suitability as **undetermined** where product goals cannot be established. Documentation conformity and architectural suitability are independent. See [DISCOVERY.md](DISCOVERY.md).
-
-## Using it
-
-Invoke the skill (it is deliberately not auto-invoked) and point it at a
-codebase. It will: gather declared architecture (specs/ADRs), trace
-representative execution paths input → external side effect, fill a
-decision-ownership table, falsify every draft finding, classify capabilities,
-and write a self-contained HTML report to the OS temp directory. You pick a
-finding; it hands the evidence bundle to your design/brainstorming process.
-It never implements, never writes to the audited repo, and never needs
-credentials.
+- **Codebase audit:** *"Use `audit-agentic-architecture` to audit `src/pipeline/` and give me a concise Markdown report with immediate actions."*
+- **PR / diff gate:** *"Use `audit-agentic-architecture` in diff mode on this PR — classify each new deterministic rule as a safeguard, healthy distillation, or silent drift."*
+- **Bootstrap artifacts:** *"Use `audit-agentic-architecture` in artifacts mode to draft the Capability Contract, Decision Ownership Map, and Ablation Test for our support triage agent."*
+- **Interactive walkthrough:** *"Run `audit-agentic-architecture` interactively step-by-step on our routing pipeline."*
+- **Visual HTML report:** *"Audit this repo with `audit-agentic-architecture` and also generate the optional HTML report."*
 
 ## Validation
 
-The skill was validated on 15 synthetic fixture projects (including a
-mutation pair and held-out adversarial variants), a second structurally
-different multi-file agentic project (3 independent audit runs: 92%
-detection, 0 false positives, variance measured and disclosed), and a real
-production event-processing codebase with documented incidents. Validation methodology and
-honest limitations are summarized in [VALIDATION.md](VALIDATION.md); the
-fixture corpus itself is not distributed.
+Historical benchmark results for the drift-audit core (15 synthetic fixtures including held-out adversarial variants, a 3-run multi-file service test, and a real production codebase) plus honest coverage gaps for the newer discovery and PR-gate/artifact pathways are documented in [VALIDATION.md](VALIDATION.md).
 
 ## License
 

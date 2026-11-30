@@ -1,143 +1,90 @@
 ---
 name: audit-agentic-architecture
-description: Read-only audit of whether the codebase actually delegates intended reasoning, planning, interpretation, and tool-selection to the LLM agent, or deterministic code has taken over. Traces decision ownership on real execution paths, falsifies every finding, and produces a visual HTML report with evidence-graded findings. Hand off a chosen finding to brainstorming afterwards.
+description: Concise, evidence-based audit and design skill for agentic architectures. Audits codebases or PR diffs to separate legitimate safeguards and healthy explicit distillation from silent semantic drift or decorative LLMs, and produces actionable repo artifacts (Capability Contract, Decision Ownership Map, Ablation + Holdout Eval Plan).
 disable-model-invocation: true
 ---
 
 # Audit Agentic Architecture
 
-Answer three distinct questions with falsifiable evidence, not opinions: **what architecture exists (discovery), whether it is suitable for the product's actual capabilities (suitability), and whether it conforms to any declared commitments (conformance).**
+Every codebase audit or PR review answers one practical question with falsifiable evidence:
 
-The original drift question remains:
+> **Does this system (or change) preserve a general agent capability under explicit deterministic safety bounds — or silently encode hardcoded rules/exceptions while leaving the LLM decorative?**
 
-> Does this codebase actually delegate the intended reasoning, planning, interpretation, and tool-selection capabilities to the LLM agent — or has deterministic code gradually taken over those responsibilities?
+Deterministic code is not a defect, and more LLM calls is not better architecture. Moving a frequent, predictable pattern into deterministic code is **healthy distillation** when done explicitly with updated ownership and generalization checks. A defect exists only when a causal chain proves **silent semantic drift**, a **decorative LLM**, or a **claimed capability with no mechanism**.
 
-This is not a regex linter. More LLM calls is not better architecture. Deterministic code is not a defect. A finding exists only when a causal chain shows a semantic decision whose intended owner is the agent but whose actual owner is hardcoded semantics — or a claimed capability that has no mechanism behind it.
+## Run Contract
 
-## RUN CONTRACT (read the whole contract before Phase 1)
+1. **Read-only by default:** Never modify repository files, commit, branch, push, or run side-effecting tests/scripts/entry points. Isolated runtime checks may use dummy credentials only and must never touch persistent state or external production endpoints. Write repo artifacts only on explicit user request.
+2. **Human-first Markdown by default:** Write for an engineer making fast decisions — open with a plain-language **Triage Table**, use **Before vs. After flow diagrams** + **Pros/Cons trade-offs** on every critical fix, and tuck falsification/coverage scaffolding into a collapsible `<details>` appendix (or walk through interactively step-by-step if requested). Generate the optional lean HTML report (`$TMPDIR/agentic-architecture-audit-<timestamp>.html`, fallback `/tmp`) only when requested.
+3. **Never invent verification:** Static inspection caps at `Probable`; runtime traces or isolated tests are required for `Confirmed`. State missing evidence once, plainly.
+4. **No vanity metrics:** Never fabricate scores like *"94% semantic ownership"*. Report concrete evidence: unseen-case behavior, unauthorized-action invariants, ablation deltas, and trace attribution.
 
-1. **The audit is read-only with respect to the audited repository**, including indirect side effects:
-   - Do NOT run repository tests, imports, scripts, migrations, or application entry points unless you have first assessed their side effects (test suites can write to production storage; `.env` can point at prod).
-   - If controlled runtime verification is needed, use an isolated environment with dummy credentials. NEVER access production mutations, persistent-state writes, external side-effecting endpoints, or other consequential actions.
-   - No file writes into the repo, no commits, no branches, no pushes, no deploys.
-2. **Reports go to the OS temp directory** (`$TMPDIR`, fallback `/tmp`): `agentic-architecture-audit-<timestamp>.html`. Persisting a report or touching the repo happens only on explicit user request.
-3. **If runtime evidence cannot be collected safely, grade the finding `Probable` or `Hypothesis`.** Never invent verification.
-4. Static inspection never proves runtime behavior, and neither proves model generalization.
+## Evidence & Authority Model
 
-## Evidence model
-
-For every claimed capability, record three levels independently:
+Record three independent evidence levels per capability:
 
 | Level | Source | Proves |
 |---|---|---|
-| Declared | specs, ADRs, docs, prompt text | intended ownership only |
-| Implemented | call sites, config, flags, **reachable** paths | ownership as wired |
-| Observed | runtime traces, controlled tests, replays | what actually happens |
+| **Declared** | contracts, ADRs, specs, prompts | intended ownership only (never soundness) |
+| **Implemented** | reachable call sites, live config/flags | ownership as wired |
+| **Observed** | runtime traces, isolated runs, ablation tests | actual behavior under observed conditions |
 
-Track **semantic decision authority** (who decides meaning: intent, references, plan, tool choice) separately from **execution authority** (who may perform external side effects). A hardcoded gate can be a legitimate execution invariant while leaking semantic authority — the report may say both.
+Always separate:
+- **Semantic authority** (interpreting intent, resolving references, planning, choosing tools) vs. **Execution authority** (enforcing safety invariants, permissions, clamps, and performing side effects).
+- **Conformance** (`violation | conforms | undocumented | not_assessed`) vs. **Suitability** (`supported | questionable | undetermined | not_assessed`).
 
-Every semantic decision site on a traced path gets: intended owner, actual owner (`agent` / `deterministic code` / `agent-with-hardcoded-override` / `nobody` / `unreachable`), the agent output's authority mode at that consumption site (`authoritative` / `advisory` / `shadow` / `ignored` / `bypassed` / `not reached`), and evidence (file:line + quoted code + config values).
+## Choose Mode
 
-## Undocumented or questionable architecture
+Pick the mode that matches the user's request (or combine `audit` → `artifacts` when asked):
 
-**Do not skip the audit when there are no ADRs or capability contracts.** Load [DISCOVERY.md](DISCOVERY.md) before Phase 1. Apply its discovery protocol when requirements are absent, incomplete, contradictory, or post-hoc. Independently evaluate suitability even if code fully conforms to documentation. Record conformance and suitability as **separate axes**; missing intent implies `undocumented / undetermined`, never automatic approval or a manufactured drift violation.
+### Mode 1: Full Codebase Audit (`audit`)
 
-## Process
+1. **Scope & Declared Intent**
+   - Use the user's target scope, or locate hot spots via `git log --oneline`.
+   - Read capability contracts, ownership maps, ADRs, specs, and live runtime config/flags.
+   - If docs are missing, partial, or post-hoc, load [DISCOVERY.md](DISCOVERY.md) — never default to "legitimate deterministic workflow" and never fabricate drift without requirements.
+2. **Path Tracing & Smell Detection**
+   - Load [SMELLS.md](SMELLS.md).
+   - Trace representative paths end-to-end (`input → routing → context → decision → validator → side effect`), recording intended owner, actual owner (`agent | deterministic | agent-with-hardcoded-override | nobody | unreachable`), authority mode (`authoritative | advisory | shadow | ignored | bypassed | not reached`), and `file:line` evidence.
+   - Check live config/reachability and inspect tests for assertions that freeze hardcoded behavior (drift masked by green CI).
+   - Prefer fresh-context subagents (path tracers, config tracer, test tracer); run sequentially if subagents are unavailable.
+3. **Falsification Pass**
+   - Attack every draft finding with a separate fresh-context pass: Is the path unreachable or disabled? Is it a legitimate execution safeguard? Is it healthy explicit distillation? Is shadow mode intentional?
+   - Findings survive only with the attack answered. Move killed drafts and falsification notes into the collapsible **Audit Appendix** so they prove rigor without cluttering the main findings.
+4. **Decision-Ready Output**
+   - Load [REPORT.md](REPORT.md). Emit the human-first Markdown Audit Report (Triage Table → Before/After diagrams + Pros/Cons per fix → Starter Artifact + Recommended `AGENTS.md` Changes → collapsible Audit Appendix), or optional lean HTML when requested.
 
-### Phase 1 — Scope and intent (declared layer)
+### Mode 2: PR / Diff Gate (`diff`)
 
-- If the user named a direction, take it. Otherwise find hot spots via `git log --oneline`.
-- Read domain docs, `docs/superpowers/specs/`, `adr/`, glossary equivalents. List **claimed capabilities and intended decision owners**. `unknown` where undocumented. In parallel reconstruct observable capabilities from interfaces, call sites and tests; keep **inferred requirements distinct from declared requirements**. Missing documents trigger Architecture Discovery, not a clean bill of health.
-- Inspect configuration and runtime modes (env vars, flags, feature gates). This is where documented intent and runtime behavior diverge.
+Fast review of a PR, commit, or diff introducing deterministic logic, prompts, or routing changes:
 
-### Phase 2 — Path tracing (independent subagents)
+1. Load [SMELLS.md](SMELLS.md) and classify every changed decision boundary as:
+   - **Legitimate Safeguard** — constrains execution/safety without inventing meaning.
+   - **Healthy Explicit Distillation** — moves a stable, predictable pattern to deterministic code *explicitly*, updates the Decision Ownership Map, preserves fallback for open-ended inputs, and checks unseen-case generalization.
+   - **Silent Architectural Drift** — hides semantic interpretation in rules/regexes/if-else without updating ownership, degrades generalization, or leaves the LLM decorative.
+2. Check whether the diff adds behavior-freezing tests that only pin known phrases while omitting unseen-case or ablation checks.
+3. Load [REPORT.md](REPORT.md) and output the **PR Gate Verdict** (ready to paste as a PR review, or step-by-step if interactive).
 
-Dispatch fresh-context subagents (they must receive the fixture-independent instructions, not this session's conclusions):
+### Mode 3: Bootstrap / Design Artifacts (`artifacts`)
 
-- **Path tracers** (one per representative execution path, input → external side effect): fill the decision-ownership table, record evidence at every site. They report evidence, not opinions.
-- **Config/reachability tracer**: which paths are enabled, disabled, shadow, unreachable under current configuration.
-- **Test tracer**: what behavior is actually asserted; which tests assert the current hardcoded behavior rather than the intended contract (drift masked by green CI).
+Create or update the three minimal, high-leverage repo artifacts (from scratch or directly from audit findings):
 
-### Phase 3 — Falsification pass (separate fresh-context subagents)
+1. **Capability Contract** — general capabilities the agent must solve on *unseen* inputs + non-negotiable deterministic safety invariants.
+2. **Decision Ownership Map** — explicit semantic vs. execution ownership table, including which decisions must **never** be collapsed into fixed rules and the explicit rule for healthy distillation.
+3. **Ablation & Holdout Eval Plan** — how to verify the LLM is not decorative (neutralize agent decision → semantic accuracy drops while safety invariants stay intact) plus an unseen-case holdout set hidden from coding agents and refreshed from production failures.
+4. **Recommended `AGENTS.md` Changes** *(drop-in snippet)* — concise repo-specific guardrails pointing future coding agents to the 3 verifiable controls above (and fixing any stale `AGENTS.md` claims contradicted by code), without substituting prose for tests.
 
-For each drafted finding, a subagent that sees ONLY the finding and its locations must actively attack it:
+Load [REPORT.md](REPORT.md) for templates. Output ready-to-paste Markdown (or walk through interactively); write files only when explicitly requested.
 
-- Is the code unreachable in the current configuration?
-- Is the feature disabled in production?
-- Is the deterministic rule an authorized safety invariant (ADR/spec/deliberate design)?
-- Does the LLM still own the semantic interpretation, with the rule only constraining execution?
-- Is the behavior limited to tests or shadow mode?
-- Does a legitimate ADR explain the design?
+## Safe Migration Principles
 
-A finding survives only with the attack documented and answered. Killed findings go to the report's **Falsified candidates** section with the reason. LLM agreement is not independent proof; reproducible execution evidence outranks reviewer consensus.
+- Keep existing permissions and execution gates unchanged until explicitly approved.
+- Independent deterministic validation stays — moving semantic authority to an agent never grants execution authority.
+- Choose proportional validation (ablation, unseen-case holdout, replay, isolated sandbox, staged rollout) — these are options, not mandatory bureaucracy.
+- Keep holdout sets alive by feeding real production failures into them rather than maintaining static test suites.
 
-### Phase 3.5 — Architecture discovery and suitability (documentation is not soundness)
+## Reference Files
 
-Execute [DISCOVERY.md](DISCOVERY.md): reconstruct decision topology, derive cautious product-capability hypotheses, compare deterministic / LLM-assisted / agent-owned candidates, and define discriminating experiments. In undocumented projects, record `conformance=undocumented` and `suitability=undetermined` unless independently supported. Never invent product intent from code.
-
-An ADR, spec, or AGENTS.md statement is evidence of **intent**, never proof that
-the ownership decision was **architecturally correct**. The drift you are hunting
-may have originated when a coding agent assigned semantic responsibilities to
-deterministic code and then documented that assignment.
-
-So: when the implemented architecture *conforms* to its documentation but the
-documented owner of a **semantic** decision (interpretation, reference
-resolution, planning, tool choice) is deterministic code, do NOT report a
-conformance finding — and do NOT certify it as fine either. Emit an
-**ownership-decision question**:
-
-- What semantic decision is documented as deterministic, and by which document?
-- What incident or reasoning did the document record for that choice?
-- What would the alternative owner (agent with deterministic safety clamps and
-  refusal-on-uncertainty) change about the failure modes — in both directions?
-- What measurement (replay corpus, unseen-case evaluation, ablation) would
-  decide between them?
-
-Ownership-decision questions are handed to the `agentic-architecture` design
-skill / `brainstorming` — the audit raises the question with evidence; it does
-not answer it, and it never assumes LLM ownership is automatically better.
-Conformance findings and suitability questions are reported in separate report
-sections and never conflated.
-
-### Phase 4 — Capability and architecture assessment
-
-For each capability, provide **independent classification axes**:
-
-- Conformance: `violation` | `conforms` | `undocumented` | `not_assessed`.
-- Suitability: `supported` | `questionable` | `undetermined` | `not_assessed`.
-
-Add a diagnostic descriptor when supported: semantic ownership violation; missing claimed agent capability; context/tool starvation; intentional autonomy restriction; legitimate deterministic workflow; or an open architectural-suitability question. **These descriptors are not mutually exhaustive verdicts.** A missing ADR must not become `legitimate deterministic workflow` by default. Conversely, a regex on a natural-language input without independently established requirements is not automatically an agentic violation.
-
-Explicitly compare alternative ownership architectures and their safety, cost, latency and generalization tradeoffs where suitability is disputed. If falsification kills all drift findings, report that no **drift** changes are justified; unresolved suitability questions may remain.
-
-### Phase 5 — HTML report
-
-Write `agentic-architecture-audit-<timestamp>.html` to the temp dir, open it, report the absolute path. Format: [REPORT.md](REPORT.md). Include independent discovery, suitability and conformance sections; never mix hypotheses with confirmed drift. Every drift finding card carries the full causal chain:
-
-```
-Input → reachable execution path → semantic decision owner →
-validation/execution boundary → observable consequence
-```
-
-Classification: **Confirmed** (chain closed with observed evidence) / **Probable** (implemented-level chain, observation missing) / **Hypothesis** (declared–implemented mismatch, chain partly unverified).
-
-Each finding records supporting evidence, **missing evidence**, and **alternative explanations**. Regex usage, deterministic validation, state machines, and workflows are non-findings unless the causal chain shows the intended decision contract is violated (e.g., a validator inventing an alternative semantic decision rather than enforcing a constraint).
-
-The report ends with a **coverage section**: capabilities identified, execution paths examined, paths NOT examined, runtime configurations assessed, missing evidence, known limitations. Representative paths never imply complete coverage.
-
-### Phase 6 — Handoff (user chooses; audit never implements)
-
-Ask which finding to explore. Only on the user's choice, invoke the `brainstorming` skill with the finding's evidence bundle: evidence, constraints, the proposed **capability contract** (who owns which decisions; which invariants are preserved), and validation criteria.
-
-## Safe migration guidance (consequential findings across any domain)
-
-- Existing authorization and permissions remain unchanged until explicitly approved.
-- Choose migration evidence appropriate to the domain: offline evaluations, historical replay where meaningful, isolated/sandbox execution, staged rollout, explicit authorization, monitoring and rollback. These are **options, not a mandatory sequence**. For read-only informational agents, no execution cutover may be necessary.
-- Independent deterministic validation stays. Moving semantic authority to the agent never grants execution authority.
-- State rollback, state reconciliation, idempotency and recovery requirements only where external effects or persistent state warrant them.
-
-## Reference files
-
-- [SMELLS.md](SMELLS.md) — the smell catalog with legitimate variants and false-positive discipline. Load before Phase 2.
-- [DISCOVERY.md](DISCOVERY.md) — evidence-aware architecture discovery, suitability comparison and no-documentation protocol. Load before Phase 1.
-- [REPORT.md](REPORT.md) — HTML report template. Load before Phase 5.
+- [SMELLS.md](SMELLS.md) — 3-way change classification (Safeguard / Healthy Distillation / Silent Drift), 12 smells with legitimate variants, and false-positive rules.
+- [DISCOVERY.md](DISCOVERY.md) — undocumented / post-hoc discovery protocol, suitability comparison, and ablation/holdout experiment design.
+- [REPORT.md](REPORT.md) — concise Markdown formats (Audit, PR Gate, 3 Artifacts, Interactive mode) and optional lean HTML scaffold.
