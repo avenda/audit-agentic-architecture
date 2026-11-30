@@ -15,7 +15,7 @@ Deterministic code is not a defect, and more LLM calls is not better architectur
 ## Run Contract
 
 1. **Read-only by default:** Never modify repository files, commit, branch, push, or run side-effecting tests/scripts/entry points. Isolated runtime checks may use dummy credentials only and must never touch persistent state or external production endpoints. Write repo artifacts only on explicit user request.
-2. **Human-first Markdown by default:** Write for an engineer making fast decisions — open with a plain-language **Triage Table**, use **Before vs. After flow diagrams** + **Pros/Cons trade-offs** on every critical fix, and tuck falsification/coverage scaffolding into a collapsible `<details>` appendix (or walk through interactively step-by-step if requested). Generate the optional lean HTML report (`$TMPDIR/agentic-architecture-audit-<timestamp>.html`, fallback `/tmp`) only when requested.
+2. **Human-first Markdown by default:** Write for an engineer making fast decisions — open with an evidence-backed **Drift Snapshot chart** (exact traced site counts, never fake percentages) and a plain-language **Triage Table**, use **Before vs. After flow diagrams** + **Pros/Cons trade-offs** on every critical fix, and tuck falsification/coverage scaffolding into a collapsible `<details>` appendix (or walk through interactively step-by-step if requested). Generate the optional lean HTML report (`$TMPDIR/agentic-architecture-audit-<timestamp>.html`, fallback `/tmp`) only when requested.
 3. **Never invent verification:** Static inspection caps at `Probable`; runtime traces or isolated tests are required for `Confirmed`. State missing evidence once, plainly.
 4. **No vanity metrics:** Never fabricate scores like *"94% semantic ownership"*. Report concrete evidence: unseen-case behavior, unauthorized-action invariants, ablation deltas, and trace attribution.
 
@@ -52,7 +52,7 @@ Pick the mode that matches the user's request (or combine `audit` → `artifacts
    - Attack every draft finding with a separate fresh-context pass: Is the path unreachable or disabled? Is it a legitimate execution safeguard? Is it healthy explicit distillation? Is shadow mode intentional?
    - Findings survive only with the attack answered. Move killed drafts and falsification notes into the collapsible **Audit Appendix** so they prove rigor without cluttering the main findings.
 4. **Decision-Ready Output**
-   - Load [REPORT.md](REPORT.md). Emit the human-first Markdown Audit Report (Triage Table → Before/After diagrams + Pros/Cons per fix → Starter Artifact + Recommended `AGENTS.md` Changes → collapsible Audit Appendix), or optional lean HTML when requested.
+   - Load [REPORT.md](REPORT.md). Emit the human-first Markdown Audit Report (Drift Snapshot chart → Triage Table → Before/After diagrams + Pros/Cons per fix → Starter Artifact + Recommended `AGENTS.md` Changes → collapsible Audit Appendix), or optional lean HTML when requested.
 
 ### Mode 2: PR / Diff Gate (`diff`)
 

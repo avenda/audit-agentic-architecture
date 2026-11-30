@@ -4,7 +4,7 @@
 
 Write for an **engineer making fast architectural decisions**, not as a log dump for another AI. Match the user's language for prose and labels (keep code identifiers and `file:line` paths verbatim).
 
-1. **Triage first:** Open with a 2-sentence executive verdict and a plain-language **Triage Table** (`Problem | What's happening today | Real risk | Priority`) — zero cryptic jargon columns (`Conformance`, `Suitability`) in the executive summary.
+1. **Triage & drift snapshot first:** Open with a 2-sentence executive verdict, an **evidence-backed Drift Snapshot chart** (exact counts of traced decision sites — never fabricated percentages), and a plain-language **Triage Table** (`Problem | What's happening today | Real risk | Priority`) — zero cryptic jargon columns (`Conformance`, `Suitability`) in the executive summary.
 2. **Show flows, don't narrate them:** For every critical/high finding, draw a **5–8 line Before vs. After flow diagram** (clean ASCII in Markdown; Mermaid only in optional HTML). Put exact `file:line` pointers on one clean `Where:` line underneath — never force the reader to mentally compile long `a.py:12 → b.py:45 → c.py:99` chains.
 3. **Every fix needs Pros & Cons:** Never say *"fix X"* without an explicit **Pros vs. Cons / Risks** table so the engineer sees the exact safety, latency, or generalization trade-off before touching code.
 4. **Keep the rigor, hide the scaffolding:** Falsification checks, killed drafts, technical `Conformance`/`Suitability` classifications, missing evidence, and scope limits stay **100% mandatory internally**, but live in a **collapsible `<details>` Audit Appendix** at the bottom — never competing visually with the findings.
@@ -18,6 +18,17 @@ Write for an **engineer making fast architectural decisions**, not as a log dump
 # Agentic Architecture Audit — <repo> (<date>)
 
 **Bottom line:** <1–2 plain sentences: what works / what is intentionally deterministic, and what actually needs action.>
+
+## Drift Snapshot (Traced Decision Sites, N = <total>)
+
+```text
+Agent-owned (working)        ██░░░░░░░░  2
+Safeguard / Distilled        ███░░░░░░░  3
+Intentional Shadow / Off     ██░░░░░░░░  2
+Silent Drift / Override      ██░░░░░░░░  2  ◀ fix
+Bypassed / Context-Starved   ███░░░░░░░  3  ◀ fix
+```
+*Exact counts of traced sites along audited paths (every site backed by `file:line`; never estimated or presented as whole-repo %).*
 
 ## Triage Summary
 
@@ -221,7 +232,7 @@ When the user requests an interactive walkthrough instead of a one-shot report:
 
 ## 5. Optional Visual HTML Report (Only When Explicitly Requested)
 
-Write a single self-contained file to `$TMPDIR/agentic-architecture-audit-<timestamp>.html` (fallback `/tmp`), open it if possible, and report its absolute path. Mirror the **exact same human-first layout** as Section 1 (Bottom Line → Triage Table → Before/After Mermaid or clean diagrams + Pros/Cons cards → Starter Artifact → collapsible `<details>` Audit Appendix):
+Write a single self-contained file to `$TMPDIR/agentic-architecture-audit-<timestamp>.html` (fallback `/tmp`), open it if possible, and report its absolute path. Mirror the **exact same human-first layout** as Section 1 (Bottom Line → Drift Snapshot Mermaid `xychart-beta` bar chart → Triage Table → Before/After Mermaid or clean diagrams + Pros/Cons cards → Starter Artifact + `AGENTS.md` Changes → collapsible `<details>` Audit Appendix):
 
 ```html
 <!doctype html>
@@ -244,6 +255,17 @@ Write a single self-contained file to `$TMPDIR/agentic-architecture-audit-<times
   <body class="bg-stone-50 text-slate-900 font-sans">
     <main class="max-w-4xl mx-auto px-6 py-10 space-y-8">
       <header><!-- Repo, date, 2-sentence bottom line --></header>
+      <section id="drift-chart">
+        <!-- Exact traced site counts rendered via Mermaid xychart-beta:
+        <pre class="mermaid">
+        xychart-beta
+          title "Traced Decision Sites (N = {{total}})"
+          x-axis ["Agent OK", "Safeguard/Distilled", "Intentional Shadow", "Silent Drift", "Bypass/Starved"]
+          y-axis "Sites" 0 --> {{max_plus_1}}
+          bar [{{agent_ok}}, {{safeguard}}, {{shadow}}, {{drift}}, {{bypassed}}]
+        </pre>
+        -->
+      </section>
       <section id="triage"><!-- 4-column human Triage Table --></section>
       <section id="findings"><!-- Before/After diagrams + Pros/Cons tables + 1-line verify --></section>
       <section id="decisions"><!-- Open Design Decisions (omit if none) --></section>

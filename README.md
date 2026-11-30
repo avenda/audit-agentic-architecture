@@ -16,7 +16,7 @@ It is **not** a regex linter and does **not** assume more LLM calls is better ar
 
 ## Highlights
 
-- **Built for human decision-making:** Opens with a plain-language **Triage Table** (`Problem | What's happening today | Real risk | Priority`), explains critical bugs with **Before vs. After flow diagrams**, lists explicit **Pros vs. Cons / Risks** for every fix, and delivers copy-pasteable Markdown outputs (with optional lean HTML).
+- **Built for human decision-making:** Opens with an evidence-backed **Drift Snapshot chart** (ASCII bar chart in Markdown; Mermaid `xychart-beta` in optional HTML) and a plain-language **Triage Table**, explains critical bugs with **Before vs. After flow diagrams**, lists explicit **Pros vs. Cons / Risks** for every fix, and delivers copy-pasteable Markdown outputs.
 - **Safeguard vs. Healthy Distillation vs. Silent Drift:** Rewards explicit distillation for cost/latency/predictability while catching silent generalization loss and decorative LLMs.
 - **Hidden rigor, zero clutter:** Fresh-context falsification, killed candidates, technical `Conformance`/`Suitability` axes, and coverage limits remain mandatory — tucked cleanly into a collapsible `<details>` Audit Appendix.
 - **No vanity metrics:** Avoids synthetic percentages like *"94% semantic ownership"* in favor of unseen-case generalization, zero unauthorized actions, ablation deltas, and trace attribution.
